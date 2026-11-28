@@ -212,3 +212,7 @@ model = joblib.load("models/best_model.joblib")
 | Full training run | Completed; all three models evaluated |
 | Notebook execution | Completed with outputs |
 | Dashboard smoke test | Health OK; screenshots captured from all sections |
+
+## License
+
+No `LICENSE` file is included. The dataset license is documented in [DATASET.md](DATASET.md); contact the repository owner for code reuse terms.
