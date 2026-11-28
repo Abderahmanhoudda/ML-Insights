@@ -1,0 +1,51 @@
+{
+  "trained_at": "2026-11-28T12:11:19+00:00",
+  "dataset": "UCI Bank Marketing (bank-full.csv)",
+  "source": "https://archive.ics.uci.edu/dataset/222/bank+marketing",
+  "license": "CC BY 4.0",
+  "target": "y",
+  "positive_label": "yes",
+  "random_state": 42,
+  "test_size": 0.2,
+  "dropped_leakage_columns": [
+    "duration"
+  ],
+  "best_model": "Random Forest",
+  "selection_metric": "roc_auc",
+  "feature_order": [
+    "age",
+    "balance",
+    "day",
+    "campaign",
+    "pdays",
+    "previous",
+    "job",
+    "marital",
+    "education",
+    "default",
+    "housing",
+    "loan",
+    "contact",
+    "month",
+    "poutcome"
+  ],
+  "numeric_features": [
+    "age",
+    "balance",
+    "day",
+    "campaign",
+    "pdays",
+    "previous"
+  ],
+  "categorical_features": [
+    "job",
+    "marital",
+    "education",
+    "default",
+    "housing",
+    "loan",
+    "contact",
+    "month",
+    "poutcome"
+  ]
+}

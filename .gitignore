@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Keep generated artifacts so the dashboard works after cloning.
+# Only transient caches are ignored.
+.env
+.env.*
+!.env.example
+
+logs/
+*.log
+.DS_Store

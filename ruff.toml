@@ -1,0 +1,8 @@
+line-length = 120
+
+[lint]
+select = ["E", "F"]
+
+[lint.per-file-ignores]
+# Streamlit needs sys.path setup before importing the project package.
+"dashboard/app.py" = ["E402"]
