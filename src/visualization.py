@@ -15,15 +15,15 @@ from sklearn.inspection import permutation_importance
 
 from . import config
 
-DARK_SURFACE = "#181818"
-DARK_INNER = "#1F1F1F"
-TEXT_PRIMARY = "#FFFFFF"
-TEXT_MUTED = "#A3A3A3"
-GRID_COLOR = "#272727"
-ACCENT_SKY = "#38BDF8"
+DARK_SURFACE = "#111614"
+DARK_INNER = "#171D1A"
+TEXT_PRIMARY = "#F8FAFC"
+TEXT_MUTED = "#9CA3AF"
+GRID_COLOR = "#222B27"
+ACCENT_SKY = "#22D3EE"
 ACCENT_GREEN = "#34D399"
 ACCENT_AMBER = "#F59E0B"
-ACCENT_SLATE = "#737373"
+ACCENT_SLATE = "#6B7280"
 
 sns.set_theme(
     style="darkgrid",
@@ -125,7 +125,7 @@ def plot_model_comparison(comparison: pd.DataFrame, path) -> None:
 def plot_confusion_matrix(matrix: list[list[int]], path) -> None:
     fig, ax = plt.subplots(figsize=(5, 4))
     dark_cmap = LinearSegmentedColormap.from_list(
-        "dark_sky", ["#16243B", "#1B3B66", "#0369A1"]
+        "dark_emerald", ["#0D261C", "#065F46", "#10B981"]
     )
     sns.heatmap(
         np.array(matrix),

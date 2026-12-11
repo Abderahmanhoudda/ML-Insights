@@ -1,18 +1,18 @@
 ---
 version: alpha
 name: ML Insights
-description: Midnight Research Lab analytical dashboard using Geist and Geist Mono typography, #000000/#181818 surfaces, #38BDF8 sky primary, and #10B981 emerald accents.
+description: Supabase-inspired Obsidian & Emerald Tech analytical dashboard using Geist and Geist Mono typography, #090D0C/#111614 surfaces, #34D399 emerald primary, and #22D3EE cyan accents.
 colors:
-  primary: "#38bdf8"
-  accent: "#10b981"
-  warning: "#f59e0b"
-  background: "#000000"
-  background-soft: "#181818"
-  surface: "#181818"
-  border: "#272727"
-  text-primary: "#ffffff"
-  text-secondary: "#d4d4d4"
-  text-muted: "#a3a3a3"
+  primary: "#10b981"
+  accent: "#22d3ee"
+  warning: "#fbbf24"
+  background: "#090d0c"
+  background-soft: "#111614"
+  surface: "#111614"
+  border: "#222b27"
+  text-primary: "#f8fafc"
+  text-secondary: "#d1d5db"
+  text-muted: "#9ca3af"
 typography:
   h1:
     fontFamily: Geist
