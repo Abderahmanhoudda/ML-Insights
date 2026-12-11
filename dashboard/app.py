@@ -18,7 +18,6 @@ from src.predict import load_artifacts, predict_single, validate_payload
 
 st.set_page_config(
     page_title="ML Insights — Bank Marketing Model",
-    page_icon="📊",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -26,15 +25,35 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-      .block-container { padding-top: 1.6rem; max-width: 1240px; }
-      .hero-title { font-size: 2.1rem; font-weight: 700; letter-spacing: -.02em; }
-      .kpi { background:#131F32; border:1px solid #24324A; border-radius:12px; padding:14px 16px; }
-      .kpi-label { font-family: ui-monospace, monospace; font-size:.72rem; color:#94A3B8;
-                   text-transform:uppercase; letter-spacing:.08em; }
-      .kpi-value { font-family: ui-monospace, monospace; font-size:1.5rem; font-weight:600; color:#34D399; }
-      .note { border-left:3px solid #34D399; padding-left:12px; color:#CBD5E1; }
-      .stSidebar { background-color:#0F1A2C; }
-      div[data-testid="stMetricValue"] { font-family: ui-monospace, monospace; }
+      .block-container { padding-top: 3.4rem; max-width: 1200px; }
+      .hero-title {
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        color: #F1F5F9;
+        margin: 0 0 0.25rem 0;
+      }
+      .kpi {
+        background: #131F32;
+        border: 1px solid #24324A;
+        border-radius: 12px;
+        padding: 14px 16px;
+      }
+      .kpi-label {
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: #94A3B8;
+        margin-bottom: 4px;
+      }
+      .kpi-value {
+        font-size: 1.5rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: #34D399;
+      }
+      .stSidebar { background-color: #0F1A2C; }
+      div[data-testid="stMetricValue"] { font-variant-numeric: tabular-nums; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -72,7 +91,7 @@ if isinstance(section_param, list):
 default_index = sections.index(section_param) if section_param in sections else 0
 section = st.sidebar.radio("Navigate", sections, index=default_index)
 
-st.markdown('<p class="hero-title">Bank Marketing — term deposit prediction</p>', unsafe_allow_html=True)
+st.markdown('<h1 class="hero-title">Bank Marketing — term deposit prediction</h1>', unsafe_allow_html=True)
 st.caption(
     f"UCI Bank Marketing · {overview['rows']:,} rows · best model: {data['best_model']} · "
     f"trained {data['generated_at']}"
@@ -140,8 +159,12 @@ elif section == "Models":
         width="stretch",
         hide_index=True,
     )
-    chart_data = comparison.set_index("model")[["precision", "recall", "f1", "roc_auc"]]
-    st.bar_chart(chart_data, height=360)
+    model_chart_path = config.FIGURE_DIR / "model_comparison.png"
+    if model_chart_path.exists():
+        st.image(str(model_chart_path), caption="Precision, recall, F1 and ROC-AUC across models")
+    else:
+        chart_data = comparison.set_index("model")[["precision", "recall", "f1", "roc_auc"]]
+        st.bar_chart(chart_data, height=360)
     st.markdown(
         f"**Selected model:** `{data['best_model']}` — chosen by ROC-AUC, "
         "not by accuracy, because of class imbalance."
@@ -174,15 +197,20 @@ elif section == "Prediction demo":
     values: dict = {}
 
     with st.form("prediction_form"):
-        for index, column in enumerate(numeric):
-            lower, upper = overview["numeric_ranges"][column]
-            default = float(overview["numeric_summary"][column]["50%"])
-            values[column] = st.number_input(
-                column, min_value=float(lower), max_value=float(upper), value=default
-            )
-        for column in categorical:
-            levels = overview["categorical_levels"][column]
-            values[column] = st.selectbox(column, levels, index=0)
+        left_col, right_col = st.columns(2)
+        with left_col:
+            st.markdown("#### Numeric attributes")
+            for column in numeric:
+                lower, upper = overview["numeric_ranges"][column]
+                default = float(overview["numeric_summary"][column]["50%"])
+                values[column] = st.number_input(
+                    column, min_value=float(lower), max_value=float(upper), value=default
+                )
+        with right_col:
+            st.markdown("#### Categorical attributes")
+            for column in categorical:
+                levels = overview["categorical_levels"][column]
+                values[column] = st.selectbox(column, levels, index=0)
         submitted = st.form_submit_button("Predict", type="primary")
 
     if submitted:
@@ -209,4 +237,16 @@ elif section == "Limitations":
         - No real customer data or secrets are stored; the dataset is anonymised and public.
         """
     )
-    st.markdown(f"Metadata: `{metadata}`")
+    st.markdown("#### Training artifact summary")
+    summary_rows = [
+        {"Field": "Dataset", "Value": str(metadata.get("dataset", ""))},
+        {"Field": "License", "Value": str(metadata.get("license", ""))},
+        {"Field": "Target", "Value": str(metadata.get("target", ""))},
+        {"Field": "Selection metric", "Value": str(metadata.get("selection_metric", ""))},
+        {
+            "Field": "Excluded leakage columns",
+            "Value": ", ".join(metadata.get("dropped_leakage_columns", [])),
+        },
+        {"Field": "Trained at", "Value": str(metadata.get("trained_at", ""))},
+    ]
+    st.dataframe(pd.DataFrame(summary_rows), width="stretch", hide_index=True)

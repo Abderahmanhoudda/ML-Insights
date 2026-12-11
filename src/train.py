@@ -21,6 +21,7 @@ from .visualization import (
     compute_feature_importance,
     plot_confusion_matrix,
     plot_feature_importance,
+    plot_model_comparison,
     plot_numeric_distributions,
     plot_roc_curve,
     plot_target_distribution,
@@ -62,6 +63,7 @@ def main(data_path: str | None = None) -> dict:
 
     plot_target_distribution(y, config.FIGURE_DIR / "target_distribution.png")
     plot_numeric_distributions(X, config.FIGURE_DIR / "numeric_distributions.png")
+    plot_model_comparison(comparison, config.FIGURE_DIR / "model_comparison.png")
     plot_confusion_matrix(
         best_result["confusion_matrix"], config.FIGURE_DIR / "confusion_matrix.png"
     )
