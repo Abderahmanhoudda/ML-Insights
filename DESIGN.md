@@ -1,18 +1,18 @@
 ---
 version: alpha
 name: ML Insights
-description: Supabase-inspired Obsidian & Emerald Tech analytical dashboard using Geist and Geist Mono typography, #090D0C/#111614 surfaces, #34D399 emerald primary, and #22D3EE cyan accents.
+description: Editorial Indigo Light analytical dashboard using Geist and Geist Mono typography, #FAFAFA/#FFFFFF surfaces, #4F46E5 indigo primary, and #047857 emerald accents.
 colors:
-  primary: "#10b981"
-  accent: "#22d3ee"
-  warning: "#fbbf24"
-  background: "#090d0c"
-  background-soft: "#111614"
-  surface: "#111614"
-  border: "#222b27"
-  text-primary: "#f8fafc"
-  text-secondary: "#d1d5db"
-  text-muted: "#9ca3af"
+  primary: "#4f46e5"
+  accent: "#047857"
+  warning: "#b45309"
+  background: "#fafafa"
+  background-soft: "#ffffff"
+  surface: "#ffffff"
+  border: "#e5e7eb"
+  text-primary: "#111827"
+  text-secondary: "#374151"
+  text-muted: "#4b5563"
 typography:
   h1:
     fontFamily: Geist

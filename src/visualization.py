@@ -15,14 +15,14 @@ from sklearn.inspection import permutation_importance
 
 from . import config
 
-DARK_SURFACE = "#111614"
-DARK_INNER = "#171D1A"
-TEXT_PRIMARY = "#F8FAFC"
-TEXT_MUTED = "#9CA3AF"
-GRID_COLOR = "#222B27"
-ACCENT_SKY = "#22D3EE"
-ACCENT_GREEN = "#34D399"
-ACCENT_AMBER = "#F59E0B"
+DARK_SURFACE = "#FFFFFF"
+DARK_INNER = "#F9FAFB"
+TEXT_PRIMARY = "#0E0E0E"
+TEXT_MUTED = "#737374"
+GRID_COLOR = "#EAEAED"
+ACCENT_SKY = "#2563EB"
+ACCENT_GREEN = "#16A34A"
+ACCENT_AMBER = "#B45309"
 ACCENT_SLATE = "#6B7280"
 
 sns.set_theme(
@@ -124,18 +124,18 @@ def plot_model_comparison(comparison: pd.DataFrame, path) -> None:
 
 def plot_confusion_matrix(matrix: list[list[int]], path) -> None:
     fig, ax = plt.subplots(figsize=(5, 4))
-    dark_cmap = LinearSegmentedColormap.from_list(
-        "dark_emerald", ["#0D261C", "#065F46", "#10B981"]
+    light_cmap = LinearSegmentedColormap.from_list(
+        "light_blue", ["#EFF6FF", "#BFDBFE", "#60A5FA"]
     )
     sns.heatmap(
         np.array(matrix),
         annot=True,
         fmt="d",
-        cmap=dark_cmap,
+        cmap=light_cmap,
         cbar=False,
         linewidths=1,
         linecolor=DARK_SURFACE,
-        annot_kws={"color": "#F8FAFC", "fontweight": "bold"},
+        annot_kws={"color": "#111827", "fontweight": "bold"},
         xticklabels=["predicted no", "predicted yes"],
         yticklabels=["actual no", "actual yes"],
         ax=ax,

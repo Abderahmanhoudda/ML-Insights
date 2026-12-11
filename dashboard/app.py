@@ -27,7 +27,7 @@ st.markdown(
     <style>
       @import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap');
       html, body, [class*="css"] { font-family: 'Geist', system-ui, -apple-system, sans-serif; }
-      ::selection { background: rgba(16, 185, 129, 0.25); color: #F8FAFC; }
+      ::selection { background: rgba(79, 70, 229, 0.16); color: #111827; }
       .block-container { padding-top: 2.5rem; max-width: 1200px; }
       .hero-title {
         font-size: 2.25rem;
@@ -35,22 +35,23 @@ st.markdown(
         letter-spacing: -0.025em;
         line-height: 1.11;
         text-wrap: balance;
-        background: linear-gradient(90deg, #F8FAFC 0%, #9CA3AF 100%);
+        background: linear-gradient(90deg, #111827 0%, #4B5563 100%);
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
         margin: 0 0 0.25rem 0;
       }
       .kpi {
-        background: #111614;
-        border: 1px solid #222B27;
+        background: #FFFFFF;
+        border: 1px solid #EAEAED;
         border-radius: 12px;
         padding: 16px;
+        box-shadow: 0 2px 10px rgba(14, 14, 14, 0.04);
       }
       .kpi-label {
         font-size: 0.875rem;
         font-weight: 500;
-        color: #9CA3AF;
+        color: #737374;
         margin-bottom: 4px;
       }
       .kpi-value {
@@ -58,19 +59,19 @@ st.markdown(
         font-size: 1.5rem;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
-        color: #34D399;
+        color: #0E0E0E;
       }
       .form-section-title {
         font-size: 1rem;
         font-weight: 600;
-        color: #D1D5DB;
+        color: #374151;
         margin: 1rem 0 0.5rem 0;
         padding-bottom: 0.25rem;
-        border-bottom: 1px solid #222B27;
+        border-bottom: 1px solid #E5E7EB;
       }
       .prediction-card {
-        background: #111614;
-        border: 1px solid #222B27;
+        background: #FFFFFF;
+        border: 1px solid #E5E7EB;
         border-radius: 12px;
         padding: 16px;
         margin-top: 1rem;
@@ -80,9 +81,9 @@ st.markdown(
         font-weight: 600;
         margin-bottom: 4px;
       }
-      .prediction-verdict--yes { color: #34D399; }
-      .prediction-verdict--no { color: #22D3EE; }
-      .stSidebar { background-color: #111614; border-right: 1px solid #222B27; }
+      .prediction-verdict--yes { color: #047857; }
+      .prediction-verdict--no { color: #4F46E5; }
+      .stSidebar { background-color: #FFFFFF; border-right: 1px solid #E5E7EB; }
       div[data-testid="stMetricValue"] { font-variant-numeric: tabular-nums; }
       [data-testid="stFormSubmitButton"] button,
       button[kind="primary"] {
