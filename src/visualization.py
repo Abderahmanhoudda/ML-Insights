@@ -15,15 +15,15 @@ from sklearn.inspection import permutation_importance
 
 from . import config
 
-DARK_SURFACE = "#131F32"
-DARK_INNER = "#0F1A2C"
-TEXT_PRIMARY = "#E5EEF7"
-TEXT_MUTED = "#94A3B8"
-GRID_COLOR = "#24324A"
-ACCENT_SKY = "#38BDF8"
+DARK_SURFACE = "#181818"
+DARK_INNER = "#1F1F1F"
+TEXT_PRIMARY = "#FFFFFF"
+TEXT_MUTED = "#A3A3A3"
+GRID_COLOR = "#272727"
+ACCENT_SKY = "#3AB4E8"
 ACCENT_GREEN = "#34D399"
 ACCENT_AMBER = "#F59E0B"
-ACCENT_SLATE = "#64748B"
+ACCENT_SLATE = "#737373"
 
 sns.set_theme(
     style="darkgrid",
