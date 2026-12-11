@@ -60,8 +60,21 @@ def _save(fig, path) -> None:
 
 
 def plot_target_distribution(y: pd.Series, path) -> None:
-    fig, ax = plt.subplots(figsize=(7, 4))
-    sns.countplot(x=y.map({0: "no", 1: "yes"}), ax=ax, color=ACCENT_SKY)
+    fig, ax = plt.subplots(figsize=(7, 3.3))
+    counts = y.map({0: "no", 1: "yes"}).value_counts().reindex(["no", "yes"], fill_value=0)
+    bars = ax.bar(counts.index, counts.values, color=[ACCENT_SKY, ACCENT_GREEN], width=0.52)
+    for bar, val in zip(bars, counts.values):
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            val + max(counts.values) * 0.025,
+            f"{val:,}",
+            ha="center",
+            va="bottom",
+            fontsize=9.5,
+            fontweight="bold",
+            color=TEXT_PRIMARY,
+        )
+    ax.set_ylim(0, max(counts.values) * 1.15)
     _style_ax(ax)
     ax.set(title="Term deposit subscription", xlabel="Subscribed", ylabel="Clients")
     _save(fig, path)

@@ -17,7 +17,7 @@ from src.evaluation import comparison_format_map
 from src.predict import load_artifacts, predict_single, validate_payload
 
 st.set_page_config(
-    page_title="ML Insights — Bank Marketing Model",
+    page_title="ML Insights: Bank Marketing Model",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -25,7 +25,8 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-      .block-container { padding-top: 3.4rem; max-width: 1200px; }
+      ::selection { background: rgba(56, 189, 248, 0.28); color: #F1F5F9; }
+      .block-container { padding-top: 2.8rem; max-width: 1160px; }
       .hero-title {
         font-size: 2rem;
         font-weight: 700;
@@ -41,7 +42,7 @@ st.markdown(
         padding: 14px 16px;
       }
       .kpi-label {
-        font-size: 0.85rem;
+        font-size: 0.875rem;
         font-weight: 500;
         color: #94A3B8;
         margin-bottom: 4px;
@@ -52,17 +53,140 @@ st.markdown(
         font-variant-numeric: tabular-nums;
         color: #34D399;
       }
+      .form-section-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #CBD5E1;
+        margin: 0.9rem 0 0.35rem 0;
+        padding-bottom: 0.25rem;
+        border-bottom: 1px solid #24324A;
+      }
+      .prediction-card {
+        background: #131F32;
+        border: 1px solid #24324A;
+        border-radius: 12px;
+        padding: 16px 18px;
+        margin-top: 1rem;
+      }
+      .prediction-verdict {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      .prediction-verdict--yes { color: #34D399; }
+      .prediction-verdict--no { color: #38BDF8; }
       .stSidebar { background-color: #0F1A2C; }
       div[data-testid="stMetricValue"] { font-variant-numeric: tabular-nums; }
+      [data-testid="stFormSubmitButton"] button,
+      button[kind="primary"] {
+        background-color: #047857 !important;
+        border-color: #047857 !important;
+        color: #FFFFFF !important;
+      }
+      [data-testid="stFormSubmitButton"] button:hover,
+      button[kind="primary"]:hover {
+        background-color: #065F46 !important;
+        border-color: #065F46 !important;
+      }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
+# Human-readable labels & field guidance so internal dataset columns
+# never leak raw schema jargon into the prediction UI.
+FIELD_META: dict[str, tuple[str, str]] = {
+    "age": ("Client age (years)", "Age of the bank client at the time of contact."),
+    "job": ("Occupation category", "Client employment sector."),
+    "marital": ("Marital status", "Current marital status."),
+    "education": ("Education level", "Highest completed education tier."),
+    "default": ("Has credit in default?", "Whether the client currently has credit in default."),
+    "balance": ("Average yearly balance (EUR)", "Average annual account balance in euros."),
+    "housing": ("Has housing loan?", "Whether the client holds a housing mortgage."),
+    "loan": ("Has personal loan?", "Whether the client holds an active personal loan."),
+    "contact": ("Contact channel", "Communication method used in this campaign."),
+    "day": ("Day of month contacted", "Last contact day of the month (1–31)."),
+    "month": ("Month contacted", "Last contact month of the year."),
+    "campaign": ("Contacts in this campaign", "Total outreach attempts made during this campaign."),
+    "pdays": (
+        "Days since prior campaign contact",
+        "Days elapsed since a previous campaign (-1 means not previously contacted).",
+    ),
+    "previous": ("Contacts before this campaign", "Number of contacts made in earlier campaigns."),
+    "poutcome": ("Previous campaign outcome", "Result from the earlier marketing campaign."),
+}
+
+CLIENT_GROUPS: list[tuple[str, list[str]]] = [
+    ("Client profile", ["age", "job", "marital", "education"]),
+    ("Financial status", ["balance", "default", "housing", "loan"]),
+    ("Campaign contact history", ["contact", "month", "day", "campaign", "pdays", "previous", "poutcome"]),
+]
+
+EVAL_LABELS: dict[str, str] = {
+    "accuracy": "Accuracy",
+    "precision": "Precision",
+    "recall": "Recall",
+    "f1": "F1 score",
+    "roc_auc": "ROC-AUC",
+}
+
 
 @st.cache_resource(show_spinner=False)
 def cached_artifacts():
     return load_artifacts()
+
+
+def _pick_level(levels: dict, col: str, preferred: str, fallback: str) -> str:
+    return preferred if preferred in levels.get(col, []) else fallback
+
+
+def build_presets(overview: dict) -> dict[str, dict]:
+    levels = overview["categorical_levels"]
+    median_profile: dict = {}
+    for col in overview["numeric_features"]:
+        median_profile[col] = int(round(float(overview["numeric_summary"][col]["50%"])))
+    for col in overview["categorical_features"]:
+        median_profile[col] = levels[col][0]
+
+    higher_propensity = dict(median_profile)
+    higher_propensity.update(
+        {
+            "age": 34,
+            "balance": 2400,
+            "job": _pick_level(levels, "job", "management", median_profile["job"]),
+            "marital": _pick_level(levels, "marital", "single", median_profile["marital"]),
+            "education": _pick_level(levels, "education", "tertiary", median_profile["education"]),
+            "housing": "no",
+            "loan": "no",
+            "contact": _pick_level(levels, "contact", "cellular", median_profile["contact"]),
+            "month": _pick_level(levels, "month", "mar", median_profile["month"]),
+            "campaign": 1,
+            "pdays": 95,
+            "previous": 2,
+            "poutcome": _pick_level(levels, "poutcome", "success", median_profile["poutcome"]),
+        }
+    )
+
+    prior_contact = dict(median_profile)
+    prior_contact.update(
+        {
+            "age": 48,
+            "balance": 650,
+            "housing": "yes",
+            "contact": _pick_level(levels, "contact", "cellular", median_profile["contact"]),
+            "month": _pick_level(levels, "month", "may", median_profile["month"]),
+            "campaign": 3,
+            "pdays": 180,
+            "previous": 1,
+            "poutcome": _pick_level(levels, "poutcome", "failure", median_profile["poutcome"]),
+        }
+    )
+
+    return {
+        "Median client": median_profile,
+        "Higher propensity": higher_propensity,
+        "Prior contact": prior_contact,
+    }
 
 
 try:
@@ -90,11 +214,13 @@ if isinstance(section_param, list):
     section_param = section_param[0]
 default_index = sections.index(section_param) if section_param in sections else 0
 section = st.sidebar.radio("Navigate", sections, index=default_index)
+if st.query_params.get("section") != section:
+    st.query_params["section"] = section
 
-st.markdown('<h1 class="hero-title">Bank Marketing — term deposit prediction</h1>', unsafe_allow_html=True)
+st.markdown('<h1 class="hero-title">Term deposit prediction</h1>', unsafe_allow_html=True)
 st.caption(
-    f"UCI Bank Marketing · {overview['rows']:,} rows · best model: {data['best_model']} · "
-    f"trained {data['generated_at']}"
+    f"UCI Bank Marketing · {overview['rows']:,} rows · Best model: {data['best_model']} · "
+    f"Trained {data['generated_at']}"
 )
 
 if section == "Overview":
@@ -112,18 +238,18 @@ if section == "Overview":
                 unsafe_allow_html=True,
             )
 
-    st.markdown("### What this project does")
+    st.markdown("### Scope and pipeline")
     st.markdown(
         """
-        - Compares Logistic Regression, Decision Tree and Random Forest on a real, licensed dataset.
-        - Uses stratified splitting and sklearn pipelines so preprocessing cannot leak test information.
-        - Reports precision, recall, F1 and ROC-AUC because the positive class is a minority.
-        - Explains predictions with permutation importance, without claiming causality.
+        - Compares Logistic Regression, Decision Tree, and Random Forest on the public UCI Bank Marketing dataset.
+        - Uses stratified splitting and scikit-learn pipelines so preprocessing never leaks held-out test data.
+        - Evaluates Precision, Recall, F1 score, and ROC-AUC because subscribers represent only 11.7% of records.
+        - Explains model reliance via permutation importance without claiming causal effect.
         """
     )
     st.info(
         f"Accuracy alone is misleading here: always predicting 'no' scores {baseline:.1%}, "
-        "yet it finds no potential subscribers."
+        "yet finds zero potential subscribers."
     )
     st.image(str(config.FIGURE_DIR / "target_distribution.png"), caption="Actual target distribution")
 
@@ -142,7 +268,7 @@ elif section == "Data exploration":
         width="stretch",
         hide_index=True,
     )
-    st.markdown("### Data types")
+    st.markdown("### Feature types")
     st.dataframe(
         pd.DataFrame(
             [{"Feature": key, "Type": value} for key, value in overview["dtypes"].items()]
@@ -153,7 +279,7 @@ elif section == "Data exploration":
 
 elif section == "Models":
     comparison = pd.DataFrame(data["model_comparison"])
-    st.markdown("### Model comparison (computed on the held-out test set)")
+    st.markdown("### Model comparison on the held-out test set")
     st.dataframe(
         comparison.style.format(comparison_format_map()),
         width="stretch",
@@ -161,20 +287,19 @@ elif section == "Models":
     )
     model_chart_path = config.FIGURE_DIR / "model_comparison.png"
     if model_chart_path.exists():
-        st.image(str(model_chart_path), caption="Precision, recall, F1 and ROC-AUC across models")
+        st.image(str(model_chart_path), caption="Precision, recall, F1 score, and ROC-AUC across models")
     else:
         chart_data = comparison.set_index("model")[["precision", "recall", "f1", "roc_auc"]]
         st.bar_chart(chart_data, height=360)
     st.markdown(
-        f"**Selected model:** `{data['best_model']}` — chosen by ROC-AUC, "
-        "not by accuracy, because of class imbalance."
+        f"**Selected model:** `{data['best_model']}` (chosen by ROC-AUC rather than accuracy due to class imbalance)."
     )
 
 elif section == "Evaluation":
-    st.markdown(f"### Evaluation — {data['best_model']}")
+    st.markdown(f"### Evaluation: {data['best_model']}")
     metric_cols = st.columns(5)
     for column, key in zip(metric_cols, ["accuracy", "precision", "recall", "f1", "roc_auc"]):
-        column.metric(key.upper(), f"{best_metrics[key]:.3f}")
+        column.metric(EVAL_LABELS[key], f"{best_metrics[key]:.3f}")
     left, right = st.columns(2)
     with left:
         st.image(str(config.FIGURE_DIR / "confusion_matrix.png"), caption="Confusion matrix")
@@ -189,40 +314,84 @@ elif section == "Evaluation":
     )
 
 elif section == "Prediction demo":
-    st.markdown("### Predict one client (validation required)")
-    st.caption("Inputs are constrained to ranges observed in the training data.")
+    st.markdown("### Score a single client profile")
+    st.caption(
+        "All inputs are validated against observed training ranges. Choose a preset profile or adjust fields below."
+    )
 
-    numeric = metadata["numeric_features"]
-    categorical = metadata["categorical_features"]
+    numeric_set = set(metadata["numeric_features"])
+    categorical_set = set(metadata["categorical_features"])
+    presets = build_presets(overview)
+
+    # Initialize widget state once with median defaults
+    for col, val in presets["Median client"].items():
+        key = f"pred_{col}"
+        if key not in st.session_state:
+            st.session_state[key] = val
+
+    preset_cols = st.columns(len(presets))
+    for btn_col, (preset_name, preset_vals) in zip(preset_cols, presets.items()):
+        if btn_col.button(f"Load: {preset_name}", use_container_width=True):
+            for col, val in preset_vals.items():
+                st.session_state[f"pred_{col}"] = val
+
     values: dict = {}
-
     with st.form("prediction_form"):
-        left_col, right_col = st.columns(2)
-        with left_col:
-            st.markdown("#### Numeric attributes")
-            for column in numeric:
-                lower, upper = overview["numeric_ranges"][column]
-                default = float(overview["numeric_summary"][column]["50%"])
-                values[column] = st.number_input(
-                    column, min_value=float(lower), max_value=float(upper), value=default
-                )
-        with right_col:
-            st.markdown("#### Categorical attributes")
-            for column in categorical:
-                levels = overview["categorical_levels"][column]
-                values[column] = st.selectbox(column, levels, index=0)
-        submitted = st.form_submit_button("Predict", type="primary")
+        for group_title, columns in CLIENT_GROUPS:
+            st.markdown(f'<div class="form-section-title">{group_title}</div>', unsafe_allow_html=True)
+            for column in columns:
+                label, help_text = FIELD_META.get(column, (column, ""))
+                widget_key = f"pred_{column}"
+                if column in numeric_set:
+                    lower, upper = overview["numeric_ranges"][column]
+                    values[column] = st.number_input(
+                        label,
+                        min_value=int(lower),
+                        max_value=int(upper),
+                        step=1,
+                        format="%d",
+                        help=help_text,
+                        key=widget_key,
+                    )
+                elif column in categorical_set:
+                    levels = overview["categorical_levels"][column]
+                    values[column] = st.selectbox(
+                        label,
+                        levels,
+                        help=help_text,
+                        key=widget_key,
+                    )
+        submitted = st.form_submit_button("Predict subscription likelihood", type="primary")
 
     if submitted:
         try:
             cleaned = validate_payload(values, metadata, data)
             result = predict_single(cleaned)
-            st.success(f"Prediction: **{result['label']}**")
-            st.progress(result["probability"])
-            st.metric("Probability of subscription", f"{result['probability']:.1%}")
-            st.caption(result["warning"])
+            prob = result["probability"]
+            verdict_class = "prediction-verdict--yes" if result["label"] == "yes" else "prediction-verdict--no"
+            verdict_text = "Likely subscriber (yes)" if result["label"] == "yes" else "Unlikely subscriber (no)"
+            lift = prob / overview["target_rate"] if overview["target_rate"] > 0 else 1.0
+
+            baseline_rate = overview["target_rate"]
+            st.markdown(
+                f"""
+                <div class="prediction-card">
+                  <div class="prediction-verdict {verdict_class}">{verdict_text}</div>
+                  <div>
+                    Estimated probability: <strong>{prob:.1%}</strong>
+                    ({lift:.1f}× the {baseline_rate:.1%} dataset baseline)
+                  </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            st.progress(prob)
+            st.caption(f"Model: {result['model']} · {result['warning']}")
         except ValueError as exc:
-            st.error(f"Invalid input: {exc}")
+            st.error(
+                f"Validation failed: {exc}. "
+                "Adjust the highlighted value so it falls within observed bounds and retry."
+            )
 
 elif section == "Limitations":
     st.markdown("### Honest limitations")
@@ -231,10 +400,10 @@ elif section == "Limitations":
     st.markdown(
         """
         #### Methodology notes
-        - `duration` was removed because it is only known after a call finishes.
-        - Missing values are imputed and categories encoded inside the fitted pipeline.
-        - Permutation importance describes model reliance, not causal influence.
-        - No real customer data or secrets are stored; the dataset is anonymised and public.
+        - `duration` was excluded before training because call duration is unknown before a call finishes.
+        - Missing values and categorical encodings are fitted inside the scikit-learn pipeline on training splits only.
+        - Permutation importance measures model reliance on held-out features, not causal impact.
+        - All records come from an anonymised public dataset; no private user data is stored.
         """
     )
     st.markdown("#### Training artifact summary")
