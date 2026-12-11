@@ -1,10 +1,10 @@
 ---
 version: alpha
 name: ML Insights
-description: Neutral dark analytical dashboard using Manrope typography and flat #000000/#181818 surfaces.
+description: Midnight Research Lab analytical dashboard using Geist and Geist Mono typography, #000000/#181818 surfaces, #38BDF8 sky primary, and #10B981 emerald accents.
 colors:
-  primary: "#34d399"
-  accent: "#3ab4e8"
+  primary: "#38bdf8"
+  accent: "#10b981"
   warning: "#f59e0b"
   background: "#000000"
   background-soft: "#181818"
@@ -15,29 +15,29 @@ colors:
   text-muted: "#a3a3a3"
 typography:
   h1:
-    fontFamily: Manrope
+    fontFamily: Geist
     fontSize: 2.25rem
     fontWeight: 600
     lineHeight: 1.11
     letterSpacing: -0.025em
   h2:
-    fontFamily: Manrope
+    fontFamily: Geist
     fontSize: 1.25rem
     fontWeight: 600
     lineHeight: 1.4
     letterSpacing: -0.015em
   h3:
-    fontFamily: Manrope
+    fontFamily: Geist
     fontSize: 1rem
     fontWeight: 600
     lineHeight: 1.5
   body-md:
-    fontFamily: Manrope
+    fontFamily: Geist
     fontSize: 1rem
     fontWeight: 400
     lineHeight: 1.5
   body-sm:
-    fontFamily: Manrope
+    fontFamily: Geist
     fontSize: 0.875rem
     fontWeight: 500
     lineHeight: 1.43

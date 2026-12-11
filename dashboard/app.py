@@ -25,9 +25,9 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-      @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
-      html, body, [class*="css"] { font-family: 'Manrope', system-ui, -apple-system, sans-serif; }
-      ::selection { background: rgba(58, 180, 232, 0.28); color: #FFFFFF; }
+      @import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap');
+      html, body, [class*="css"] { font-family: 'Geist', system-ui, -apple-system, sans-serif; }
+      ::selection { background: rgba(56, 189, 248, 0.25); color: #FFFFFF; }
       .block-container { padding-top: 2.5rem; max-width: 1200px; }
       .hero-title {
         font-size: 2.25rem;
@@ -54,10 +54,11 @@ st.markdown(
         margin-bottom: 4px;
       }
       .kpi-value {
+        font-family: 'Geist Mono', ui-monospace, monospace;
         font-size: 1.5rem;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
-        color: #34D399;
+        color: #38BDF8;
       }
       .form-section-title {
         font-size: 1rem;
@@ -80,8 +81,8 @@ st.markdown(
         margin-bottom: 4px;
       }
       .prediction-verdict--yes { color: #34D399; }
-      .prediction-verdict--no { color: #3AB4E8; }
-      .stSidebar { background-color: #181818; }
+      .prediction-verdict--no { color: #38BDF8; }
+      .stSidebar { background-color: #181818; border-right: 1px solid #272727; }
       div[data-testid="stMetricValue"] { font-variant-numeric: tabular-nums; }
       [data-testid="stFormSubmitButton"] button,
       button[kind="primary"] {
